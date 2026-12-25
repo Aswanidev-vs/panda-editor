@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          check-latest: true
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0
+
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+
+      - name: Run Go tests
+        run: |
+          go test ./...
+          cd cli-panda && go test ./...
+
+      - name: Verify landing page assets
+        run: bun -e "const fs=require('fs'); for (const f of ['docs/index.html','docs/styles.css','docs/script.js','docs/assets/logo.png']) if (!fs.existsSync(f)) throw new Error('missing '+f); console.log('docs ok')"
+
+      - name: Build Panda Editor
+        env:
+          WAILS_FLUIDUI_SOFTWARE: "1"
+        run: wails3 build
+
+      - name: Build cli-panda
+        run: |
+          cd cli-panda
+          go build -o ../bin/panda-cli .
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: panda-editor-${{ matrix.os }}
+          path: bin/
+          if-no-files-found: ignore
