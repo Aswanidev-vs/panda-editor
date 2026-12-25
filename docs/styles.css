@@ -926,6 +926,31 @@ section[id] {
   cursor: grabbing;
 }
 
+.drag-handle {
+  margin-left: auto;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--sage-strong);
+  background: rgba(155, 203, 153, .12);
+  border: 1px solid rgba(155, 203, 153, .35);
+  border-radius: 999px;
+  pointer-events: none;
+  animation: dragPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes dragPulse {
+  0%, 100% { transform: translateX(0); opacity: .85; }
+  50% { transform: translateX(3px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drag-handle { animation: none; }
+}
+
 
 /* --------------------------------------------------------------------------
    8. Sections & reveal
