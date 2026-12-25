@@ -1,7 +1,29 @@
-# pandainit
+# Panda Editor
 
-A native Wails application, written by hand in Go. The whole interface is `main.go`, and
-Wails draws it with the GPU, with no web frontend.
+Panda Editor is a native desktop code editor and workspace built with **Go**, **Wails 3.2.0**, and **FluidUI**. It is designed as a fast, aesthetically refined alternative to VS Code: the main UI is drawn directly on the GPU in Go, with no web frontend, while a Wails webview fallback keeps it usable on systems without GPU acceleration.
+
+## Highlights
+
+- GPU-rendered native UI via Wails 3.2 FluidUI
+- File explorer with language-aware icons and metadata
+- Dockable, tabbed code editors with syntax highlighting and line numbers
+- Integrated terminal with native ConPTY support on Windows
+- Command palette, quick open, find/replace, go-to-line
+- Source control panel with Git status, diff, stage and commit
+- Workspace search and replace
+- Markdown preview for Markdown files
+- Built-in Carbon & Ember / Graphite & Sage themes
+- VS Code-style keyboard shortcuts
+- Webview fallback when FluidUI cannot start
+- CLI terminal editor preserved in `cli-panda/`
+- Promotional landing site in `docs/`
+
+## Requirements
+
+- Go 1.27+
+- Wails CLI 3.2.0
+- Linux: GTK 4 and WebKitGTK 6.0 development packages
+- A GPU capable of running FluidUI, or `WAILS_FLUIDUI_SOFTWARE=1` for software rendering on Windows/Linux
 
 ## Run
 
@@ -11,53 +33,13 @@ wails3 dev
 
 Save a `.go` file and the application rebuilds and restarts.
 
-## See it without a window
-
-```sh
-wails3 shot
-```
-
-This draws the first window to `shot.png`. Add `--dark`, `--width`, `--height` or `--out`.
-
-## Let an agent use it
-
-```sh
-WAILS_FLUIDUI_MCP=127.0.0.1:8765 wails3 dev
-```
-
-In PowerShell on Windows:
-
-```powershell
-$env:WAILS_FLUIDUI_MCP = "127.0.0.1:8765"; wails3 dev
-```
-
-An AI agent can then connect to the MCP server at `http://127.0.0.1:8765/mcp` to inspect
-the running application, click, type, take a screenshot and read what happened.
-`AGENTS.md` explains how. It is off unless you set the address, because anything on your
-computer could reach it, and a production build does not contain it.
-
-## Find a widget
-
-```sh
-go doc github.com/wailsapp/wails/v3/pkg/fluidui
-go doc github.com/wailsapp/wails/v3/pkg/fluidui Element
-```
-
-`Background` paints any element with a colour, gradient or image, and takes one line:
-
-```go
-ui.Card("note", title).Background(ui.LinearFill(135, ui.ColorPrimary, ui.ColorAccent)).Radius(12)
-```
-
-`AGENTS.md` explains the project to AI agents, and is a short guide for people too.
-
 ## Build
 
 ```sh
 wails3 build
 ```
 
-The application is in `bin/`.
+The application is written to `bin/panda-editor.exe` on Windows.
 
 ## Package
 
@@ -65,37 +47,89 @@ The application is in `bin/`.
 wails3 package
 ```
 
-This makes a production build you can hand to someone, in `bin/`:
+Wails creates platform-native packages:
 
-- macOS: `pandainit.app`, signed ad hoc. Try it with `open bin/pandainit.app`.
-  Someone you send it to sees "Not Opened", with only Move to Trash and Done. System
-  Settings > Privacy & Security then lists it with an Open Anyway button, which has not
-  been tested. The real answer is a Developer ID certificate and notarization: put them
-  under `signing` and `notarization` in the `darwin` block of `wails.yaml`, then run
-  `wails3 sign`.
-- Windows: `pandainit.exe`, and an installer made in Go. Both carry the icon and
-  version. NSIS is needed only for what only NSIS does, such as your own installer script.
-- Linux: `.deb`, `.rpm` and Arch packages, which install GTK 4 and WebKitGTK as
-  dependencies, and an AppImage that bundles them. The AppImage can only be made on Linux,
-  and needs an internet connection the first time; if it cannot be made you are told why,
-  and the packages are still there.
+- Windows: `.exe` and NSIS installer
+- macOS: `.app` and `.dmg`
+- Linux: `.deb`, `.rpm`, Arch and AppImage packages
 
-The name, version and identifier come from `project` in `wails.yaml`. Everything a build
-generates goes in `.wails/`, which is yours to delete and is not in Git. The icons come
-from `build/appicon.png`, and the disk image's window shows
-`build/darwin/dmg-background.png`.
+The release workflow additionally builds a Windows installer with Inno Setup.
 
-## Requirements
+## CLI Editor
 
-This project builds against the FluidUI folder you installed from, through the
-`replace` lines in `go.mod`, so keep that folder where it is. If you move this project,
-or that folder, run `wails3 edit toolkit` here to rewrite those lines.
+The original terminal editor remains available in `cli-panda/`:
 
-## Editors and plain go commands
+```sh
+cd cli-panda
+go build -o panda .
+./panda --help
+```
 
-`wails3 build` and `wails3 dev` build this project with cgo on macOS and Linux, as a plain
-`go build` does: on Linux that needs a C compiler and the GTK 4 and WebKitGTK 6.0
-development packages, which `wails3 doctor` lists. To build without cgo, set
-`CGO_ENABLED: "0"` on each macOS and Linux target under `targets:` in `wails.yaml`, since phones build with cgo. The settings in `.vscode/`
-and `.zed/` give gopls the experimental `fluidui` tag, so the editor works without those
-packages too. For another editor, give gopls `buildFlags` of `-tags=fluidui`.
+## Tests
+
+```sh
+go test ./...
+cd cli-panda && go test ./...
+```
+
+## Landing Page
+
+The promotional site lives in `docs/` and can be served locally with any static file server:
+
+```sh
+cd docs
+python -m http.server 8000
+```
+
+It is also ready for GitHub Pages by selecting the `/docs` folder as the source.
+
+## CI/CD
+
+GitHub Actions workflows are included:
+
+- `.github/workflows/ci.yml` — tests and builds on Ubuntu, macOS and Windows using Bun for repository checks
+- `.github/workflows/release.yml` — builds and publishes cross-platform artifacts, including an Inno Setup installer on Windows
+
+## Key Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl/Cmd+P` | Quick Open |
+| `Ctrl/Cmd+Shift+P` or `F1` | Command Palette |
+| `Ctrl/Cmd+S` | Save |
+| `Ctrl/Cmd+Shift+S` | Save As |
+| `Ctrl/Cmd+N` | New File |
+| `Ctrl/Cmd+O` | Open File |
+| `Ctrl/Cmd+W` | Close Editor |
+| `Ctrl/Cmd+B` | Toggle Sidebar |
+| `Ctrl/Cmd+J` / `` Ctrl/Cmd+` `` | Toggle Terminal |
+| `Ctrl/Cmd+Shift+F` | Search in Files |
+| `Ctrl/Cmd+H` | Find and Replace |
+| `Ctrl/Cmd+G` | Go to Line |
+| `Ctrl/Cmd+/` | Toggle Line Comment |
+| `Ctrl/Cmd+Shift+K` | Delete Line |
+| `Alt+Up/Down` | Move Line |
+| `Shift+Alt+Down` | Duplicate Line |
+| `Ctrl/Cmd+L` | Select Line |
+| `F5` | Run Package |
+| `Ctrl/Cmd+Shift+B` | Build |
+| `Ctrl/Cmd+,` | Settings |
+
+## Project Layout
+
+```text
+panda_editor/
+├── main.go                 Wails 3.2 FluidUI application entry point
+├── ide.go                  IDE UI, panels, dialogs and file operations
+├── theme.go                Carbon & Ember / Graphite & Sage theme
+├── search.go               Workspace search and replace
+├── git.go                  Git status, diff, stage and commit helpers
+├── build/                  Icons and platform build assets
+├── cli-panda/              Migrated terminal editor and cherry framework
+├── docs/                   Promotional landing page and direction brief
+└── wails.yaml              Native FluidUI project configuration
+```
+
+## License
+
+See the repository license and third-party notices for details.
