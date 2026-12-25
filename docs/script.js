@@ -503,6 +503,23 @@ document.documentElement.classList.add('js');
     );
 
     applyFilter();
+
+    // One-time auto-demo so the Flip transition is visible without the user
+    // having to type first. Skipped under reduced motion or if the user is
+    // already interacting with the input.
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      window.setTimeout(function () {
+        if (document.activeElement === input) return;
+        input.value = 'go';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        window.setTimeout(function () {
+          if (document.activeElement === input) return;
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }, 1500);
+      }, 2200);
+    }
   }
 
   /* ----------------------------------------------------------------------- */
@@ -702,6 +719,14 @@ document.documentElement.classList.add('js');
     })[0] || tabs[0];
 
     selectTab(initial, { animate: false, force: true });
+
+    // One automatic advance makes the gallery transition visible on first view.
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion && tabs.length > 1) {
+      window.setTimeout(function () {
+        selectTab(tabs[1], { animate: true });
+      }, 4200);
+    }
   }
 
   /* ----------------------------------------------------------------------- */
@@ -1187,7 +1212,7 @@ document.documentElement.classList.add('js');
 
       var peeks = document.querySelectorAll('.panda-peek');
       if (peeks.length) {
-        gsap.to(peeks, { y: -8, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.2 });
+        gsap.to(peeks, { y: -14, duration: 2.0, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.0 });
       }
 
       if (ScrollTrigger) {
