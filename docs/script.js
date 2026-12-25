@@ -1139,6 +1139,20 @@ document.documentElement.classList.add('js');
 
     if (ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
     if (window.Flip) gsap.registerPlugin(window.Flip);
+
+    // Keep ScrollTrigger geometry correct after images load (important in
+    // editors/live-preview iframes where layout shifts late).
+    if (ScrollTrigger) {
+      document.querySelectorAll('img').forEach(function (img) {
+        if (img.complete) return;
+        img.addEventListener('load', function () {
+          ScrollTrigger.refresh();
+        }, { once: true });
+      });
+      window.addEventListener('load', function () {
+        ScrollTrigger.refresh();
+      }, { once: true });
+    }
     if (window.Draggable) gsap.registerPlugin(window.Draggable);
     if (window.InertiaPlugin) gsap.registerPlugin(window.InertiaPlugin);
     if (window.Observer) gsap.registerPlugin(window.Observer);
@@ -1171,12 +1185,17 @@ document.documentElement.classList.add('js');
 
       initHeroIntro(gsap, hero, setHeroIntroDone);
 
+      var peeks = document.querySelectorAll('.panda-peek');
+      if (peeks.length) {
+        gsap.to(peeks, { y: -8, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.2 });
+      }
+
       if (ScrollTrigger) {
         initScrollReveals(gsap, ScrollTrigger);
         var stopTerminal = initTerminalTyping(ScrollTrigger);
         if (stopTerminal) cleanups.push(stopTerminal);
         initArchitecture(gsap, ScrollTrigger);
-        var stopDrag = initDraggableHero(gsap);
+        var stopDrag = initDraggableHero(gsap, hero);
         if (stopDrag) cleanups.push(stopDrag);
         var stopGallerySwipe = initGalleryObserver(gsap);
         if (stopGallerySwipe) cleanups.push(stopGallerySwipe);
