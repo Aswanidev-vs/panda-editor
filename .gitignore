@@ -1,32 +1,6 @@
-# Binaries for programs and plugins
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-*.test
-*.out
-panda-editor.exe
-panda.exe
-test.exe
+/bin/
+/.wails/
 
-# Project specific ignores
-refer/
-
-# Go workspaces
-go.work
-go.work.sum
-
-# IDE / OS specific
-.vscode/
-.idea/
+/trace.jsonl
 .DS_Store
-Thumbs.db
-
-# Temp files
-*.log
-*.tmp
-
-.mimocode/
-# Rendered UI previews from _preview (regenerate, never commit)
-_preview/preview-out/
+AGENTS.md
