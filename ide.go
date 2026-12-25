@@ -88,6 +88,9 @@ var (
 	findQuery     = fluidui.NewProperty("")
 	replaceQuery  = fluidui.NewProperty("")
 
+	markdownViews  = map[string]*fluidui.MarkdownView{}
+	markdownPanels = map[string]string{}
+
 	activityButtons = map[string]string{
 		"explorer":   "activity-explorer",
 		"search":     "activity-search",
@@ -102,6 +105,53 @@ func icon(name string) lucide.Icon {
 		return ic
 	}
 	return lucide.Circle
+}
+
+func firstDockGroup(node *fluidui.DockNode) string {
+	if node == nil {
+		return ""
+	}
+	if len(node.Tabs) > 0 {
+		return node.ID
+	}
+	if id := firstDockGroup(node.First); id != "" {
+		return id
+	}
+	return firstDockGroup(node.Second)
+}
+
+func groupForPanel(node *fluidui.DockNode, panel string) string {
+	if node == nil {
+		return ""
+	}
+	if len(node.Tabs) > 0 {
+		for _, p := range node.Tabs {
+			if p == panel {
+				return node.ID
+			}
+		}
+		return ""
+	}
+	if id := groupForPanel(node.First, panel); id != "" {
+		return id
+	}
+	return groupForPanel(node.Second, panel)
+}
+
+func isMarkdown(path string) bool {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".md", ".mdx", ".markdown":
+		return true
+	}
+	return false
+}
+
+func closeMarkdownPreview(path string) {
+	if id := markdownPanels[path]; id != "" && ideWorkspace != nil {
+		_ = ideWorkspace.Close(id)
+	}
+	delete(markdownPanels, path)
+	delete(markdownViews, path)
 }
 
 func iconButton(text, id string, ic lucide.Icon, variant fluidui.Variant, click func()) fluidui.Element {
@@ -174,7 +224,7 @@ func buildIDE() fluidui.Element {
 	).Padding(36).Gap(14)
 
 	ws, err := fluidui.NewWorkspace([]fluidui.DockPanel{
-		{ID: "welcome", Title: "Welcome", Icon: icon("sparkles"), Content: welcome, Fill: true},
+		{ID: "welcome", Title: "Welcome", Icon: icon("sparkles"), Content: welcome, Fill: true, Unclosable: true},
 	}, fluidui.TabGroup("main", "welcome", "welcome"))
 	if err != nil {
 		panic(err)
@@ -1000,9 +1050,31 @@ func openFile(path string) {
 		ID: doc.panelID, Title: doc.title, Icon: icon(docIconName), Content: content, Fill: true,
 	}
 	if ideWorkspace != nil {
-		if err := ideWorkspace.AddPanel(panel, fluidui.DockTarget{Node: "main", Edge: fluidui.DockCenter}); err != nil {
-			toast("Workspace error", err.Error())
-			return
+		target := firstDockGroup(ideWorkspace.Layout().Root)
+		if err := ideWorkspace.AddPanel(panel, fluidui.DockTarget{Node: target, Edge: fluidui.DockCenter}); err != nil {
+			if err2 := ideWorkspace.AddPanel(panel, fluidui.DockTarget{}); err2 != nil {
+				toast("Workspace error", err2.Error())
+				return
+			}
+		}
+		if isMarkdown(path) {
+			var mdView *fluidui.MarkdownView
+			previewID := doc.panelID + "-preview"
+			mdElem := fluidui.NewMarkdownView(fluidui.MarkdownViewOptions{
+				ID:   doc.panelID + "-md",
+				Text: doc.prop.Get(),
+			}).Into(&mdView).Fluid().Grow(1)
+			preview := fluidui.DockPanel{
+				ID: previewID, Title: doc.title + " · Preview", Content: mdElem, Fill: true,
+			}
+			grp := groupForPanel(ideWorkspace.Layout().Root, doc.panelID)
+			if grp == "" {
+				grp = firstDockGroup(ideWorkspace.Layout().Root)
+			}
+			if err := ideWorkspace.AddPanel(preview, fluidui.DockTarget{Node: grp, Edge: fluidui.DockRight}); err == nil {
+				markdownViews[path] = mdView
+				markdownPanels[path] = previewID
+			}
 		}
 		_ = ideWorkspace.Select(doc.panelID)
 	}
@@ -1020,6 +1092,9 @@ func docChanged(doc *openDoc, text string) {
 			title = "● " + title
 		}
 		_ = ideWorkspace.SetTitle(doc.panelID, title)
+	}
+	if mv := markdownViews[doc.path]; mv != nil {
+		_ = mv.SetText(text)
 	}
 	updateCursorReadout()
 }
@@ -1134,8 +1209,9 @@ func renameActive(newPath string) {
 		toast("Rename failed", err.Error())
 		return
 	}
-	delete(ideDocs, doc.path)
 	oldPath := doc.path
+	delete(ideDocs, doc.path)
+	closeMarkdownPreview(oldPath)
 	doc.path = newPath
 	doc.title = filepath.Base(newPath)
 	ideDocs[newPath] = doc
@@ -1166,6 +1242,7 @@ func deleteActive() {
 	if ideWorkspace != nil {
 		_ = ideWorkspace.Close(doc.panelID)
 	}
+	closeMarkdownPreview(doc.path)
 	delete(ideDocs, doc.path)
 	for i, p := range ideDocOrder {
 		if p == doc.path {
@@ -1424,6 +1501,7 @@ func closeActive() {
 	if ideWorkspace != nil {
 		_ = ideWorkspace.Close(doc.panelID)
 	}
+	closeMarkdownPreview(doc.path)
 	delete(ideDocs, doc.path)
 	for i, p := range ideDocOrder {
 		if p == doc.path {
