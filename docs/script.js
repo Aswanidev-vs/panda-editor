@@ -1210,6 +1210,44 @@ document.documentElement.classList.add('js');
 
       initHeroIntro(gsap, hero, setHeroIntroDone);
 
+      // Safety net: if the hero intro timeline did not play (some browsers
+      // fail to auto-play the timeline or revert it), force the elements to
+      // their final state with individual tweens after a short delay.
+      window.setTimeout(function () {
+        if (!motion.enabled || !motion.gsap) return;
+        var g = motion.gsap;
+        var lines = document.querySelectorAll('.hero-title .line-inner');
+        lines.forEach(function (line) {
+          if (parseFloat(getComputedStyle(line).opacity) < 0.99 || getComputedStyle(line).transform !== 'none') {
+            g.to(line, { yPercent: 0, duration: 0.9, ease: 'power4.out', overwrite: true });
+          }
+        });
+        var stages = document.querySelectorAll('.hero-stage');
+        stages.forEach(function (s) {
+          if (parseFloat(getComputedStyle(s).opacity) < 0.99) {
+            g.to(s, { autoAlpha: 1, scale: 1, duration: 0.8, ease: 'power3.out', overwrite: true });
+          }
+        });
+        var frames = document.querySelectorAll('.app-frame');
+        frames.forEach(function (f) {
+          if (parseFloat(getComputedStyle(f).opacity) < 0.99) {
+            g.to(f, { autoAlpha: 1, y: 0, rotationX: 0, rotationY: 0, duration: 1.0, ease: 'power3.out', overwrite: true });
+          }
+        });
+        var peeks2 = document.querySelectorAll('.panda-peek');
+        peeks2.forEach(function (p) {
+          if (parseFloat(getComputedStyle(p).opacity) < 0.99) {
+            g.to(p, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.6)', overwrite: true });
+          }
+        });
+        var tags = document.querySelectorAll('.float-tag');
+        tags.forEach(function (t) {
+          if (parseFloat(getComputedStyle(t).opacity) < 0.99) {
+            g.to(t, { autoAlpha: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.7)', overwrite: true });
+          }
+        });
+      }, 1500);
+
       var peeks = document.querySelectorAll('.panda-peek');
       if (peeks.length) {
         gsap.to(peeks, { y: -14, duration: 2.0, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.0 });
