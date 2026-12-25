@@ -181,10 +181,81 @@ func main() {
 	}
 }
 
+func fileIconInfo(name string, isDir bool) (iconName string, detail string, muted bool) {
+	if isDir {
+		return "folder", "", false
+	}
+	lower := strings.ToLower(name)
+	switch lower {
+	case "go.mod":
+		return "package", "MOD", false
+	case "go.sum":
+		return "lock", "SUM", true
+	case "dockerfile":
+		return "box", "DOCKER", false
+	case "makefile":
+		return "hammer", "MAKE", false
+	case "license", "license.md", "license.txt":
+		return "scale", "", true
+	}
+	ext := strings.ToLower(filepath.Ext(name))
+	switch ext {
+	case ".go":
+		return "file-code", "GO", false
+	case ".rs":
+		return "file-code", "RS", false
+	case ".js", ".mjs", ".cjs":
+		return "file-code", "JS", false
+	case ".jsx":
+		return "file-code", "JSX", false
+	case ".ts":
+		return "file-code", "TS", false
+	case ".tsx":
+		return "file-code", "TSX", false
+	case ".py":
+		return "file-code", "PY", false
+	case ".c", ".h":
+		return "file-code", "C", false
+	case ".cpp", ".cc", ".hpp":
+		return "file-code", "C++", false
+	case ".java":
+		return "file-code", "JAVA", false
+	case ".html", ".htm":
+		return "globe", "HTML", false
+	case ".css", ".scss", ".sass":
+		return "palette", "CSS", false
+	case ".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd":
+		return "terminal", strings.TrimPrefix(strings.ToUpper(ext), "."), false
+	case ".json", ".jsonc":
+		return "braces", "JSON", false
+	case ".yaml", ".yml":
+		return "sliders-horizontal", "YAML", false
+	case ".toml", ".ini", ".cfg":
+		return "sliders-horizontal", strings.TrimPrefix(strings.ToUpper(ext), "."), false
+	case ".md", ".mdx":
+		return "book-open", "MD", false
+	case ".txt", ".log":
+		return "file-text", strings.TrimPrefix(strings.ToUpper(ext), "."), false
+	case ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico":
+		return "image", "", false
+	case ".exe", ".dll", ".bin", ".so", ".dylib":
+		return "cpu", strings.TrimPrefix(strings.ToUpper(ext), "."), true
+	case ".zip", ".tar", ".gz", ".7z":
+		return "archive", "", true
+	default:
+		return "file", "", false
+	}
+}
+
 func buildFileNodes(root string) []fluidui.TreeNode {
 	var nodes []fluidui.TreeNode
 	abs, _ := filepath.Abs(root)
-	nodes = append(nodes, fluidui.TreeNode{ID: abs, Text: filepath.Base(abs), Branch: true})
+	nodes = append(nodes, fluidui.TreeNode{
+		ID:     abs,
+		Text:   filepath.Base(abs),
+		Branch: true,
+		Icon:   icon("folder-open"),
+	})
 	skipDirs := map[string]bool{"node_modules": true, ".git": true, "bin": true, "vendor": true, ".wails": true}
 	var walk func(dir string, depth int)
 	walk = func(dir string, depth int) {
@@ -195,7 +266,12 @@ func buildFileNodes(root string) []fluidui.TreeNode {
 		if err != nil {
 			return
 		}
-		sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
+		sort.Slice(entries, func(i, j int) bool {
+			if entries[i].IsDir() != entries[j].IsDir() {
+				return entries[i].IsDir()
+			}
+			return strings.ToLower(entries[i].Name()) < strings.ToLower(entries[j].Name())
+		})
 		for _, e := range entries {
 			if strings.HasPrefix(e.Name(), ".") {
 				continue
@@ -204,27 +280,15 @@ func buildFileNodes(root string) []fluidui.TreeNode {
 				continue
 			}
 			path := filepath.Join(dir, e.Name())
-			iconName := "file-text"
-			if e.IsDir() {
-				iconName = "folder"
-			} else {
-				switch strings.ToLower(filepath.Ext(e.Name())) {
-				case ".go":
-					iconName = "file-code"
-				case ".json", ".yaml", ".yml", ".toml":
-					iconName = "file-text"
-				case ".md", ".txt":
-					iconName = "file-text"
-				case ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg":
-					iconName = "image"
-				}
-			}
+			iconName, detail, muted := fileIconInfo(e.Name(), e.IsDir())
 			nodes = append(nodes, fluidui.TreeNode{
 				ID:     path,
 				Parent: dir,
 				Text:   e.Name(),
 				Branch: e.IsDir(),
 				Icon:   icon(iconName),
+				Detail: detail,
+				Muted:  muted,
 			})
 			if e.IsDir() {
 				walk(path, depth+1)
