@@ -2,9 +2,11 @@ module github.com/Aswanidev-vs/panda-editor
 
 go 1.27.0
 
-require github.com/wailsapp/wails/v3 v3.2.0
-
-require github.com/Aswanidev-vs/panda-editor/cli-panda v0.0.0
+require (
+	github.com/Aswanidev-vs/panda-editor/cli-panda v0.0.0
+	github.com/wailsapp/wails/v3 v3.2.0
+	golang.org/x/sys v0.48.0
+)
 
 replace github.com/Aswanidev-vs/panda-editor/cli-panda => ./cli-panda
 
@@ -30,7 +32,6 @@ require (
 	golang.org/x/image v0.45.0 // indirect
 	golang.org/x/oauth2 v0.35.0 // indirect
 	golang.org/x/sync v0.23.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/term v0.46.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
 )

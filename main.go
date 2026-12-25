@@ -25,9 +25,11 @@ const (
 )
 
 var (
-	procStdin io.WriteCloser
-	termProc  *exec.Cmd
-	appHandle *application.App
+	procStdin  io.WriteCloser
+	termProc   *exec.Cmd
+	termClose  func()
+	termResize func(int, int) error
+	appHandle  *application.App
 )
 
 func main() {
@@ -46,8 +48,13 @@ func main() {
 		Name: "Panda Editor",
 		Mac:  application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
 		OnShutdown: func() {
+			if termClose != nil {
+				termClose()
+				termClose = nil
+			}
 			if procStdin != nil {
 				_ = procStdin.Close()
+				procStdin = nil
 			}
 			if termProc != nil && termProc.Process != nil {
 				_ = termProc.Process.Kill()
@@ -235,11 +242,72 @@ func startTerminal() {
 	if termProc != nil && termProc.Process != nil {
 		return
 	}
+	if procStdin != nil && termClose != nil {
+		return
+	}
+
+	cols, rows := 100, 12
+	if ideUI.Viewport.W > 0 {
+		if c := int((ideUI.Viewport.W - 22) / fluidui.TerminalCellWidth(13)); c > 20 {
+			cols = c
+		}
+	}
+
+	// Prefer native Windows ConPTY for real interactive shell support
+	// (arrow-key history, tab completion, Ctrl+C, TUIs, colors).
+	if stdin, stdout, stderr, resizeFn, closeFn, waitFn, err := startNativeTerminal(ideRoot, cols, rows); err == nil {
+		procStdin = stdin
+		termResize = resizeFn
+		termClose = closeFn
+		_ = termCtl.Resize(cols, rows)
+		_, _ = termCtl.Write([]byte("\x1b[38;2;143;208;138mPanda Terminal\x1b[0m — native ConPTY\r\n"))
+		go func() {
+			buf := make([]byte, 4096)
+			for {
+				n, rerr := stdout.Read(buf)
+				if n > 0 {
+					data := append([]byte(nil), buf[:n]...)
+					ideUI.Post(func() { _, _ = termCtl.Write(data) })
+				}
+				if rerr != nil {
+					return
+				}
+			}
+		}()
+		if stderr != nil {
+			go func() {
+				buf := make([]byte, 4096)
+				for {
+					n, rerr := stderr.Read(buf)
+					if n > 0 {
+						data := append([]byte(nil), buf[:n]...)
+						ideUI.Post(func() { _, _ = termCtl.Write(data) })
+					}
+					if rerr != nil {
+						return
+					}
+				}
+			}()
+		}
+		go func() {
+			_ = waitFn()
+			if ideUI != nil {
+				ideUI.Post(func() {
+					if termClose != nil {
+						termClose = nil
+					}
+					procStdin = nil
+					termResize = nil
+					setStatus("Terminal session ended")
+				})
+			}
+		}()
+		return
+	}
+
+	// Fallback: piped shell process (with hidden console window on Windows).
 	var cmd *exec.Cmd
 	if runtime.GOOS == "windows" {
-		// /K keeps cmd alive after it reads the first command from the pipe.
-		// Without it, a redirected stdin can make cmd exit before the panel is
-		// shown, leaving a terminal that accepts no input.
 		shell := os.Getenv("ComSpec")
 		if shell == "" {
 			shell = os.Getenv("COMSPEC")
@@ -252,6 +320,7 @@ func startTerminal() {
 			shell = filepath.Join(windir, "System32", "cmd.exe")
 		}
 		cmd = exec.Command(shell, "/Q", "/K")
+		configureTerminalProcess(cmd)
 	} else {
 		cmd = exec.Command("/bin/sh", "-i")
 	}
@@ -265,7 +334,7 @@ func startTerminal() {
 	}
 	termProc = cmd
 	procStdin = stdin
-	_, _ = termCtl.Write([]byte("\x1b[38;2;106;162;248mPanda Terminal\x1b[0m — integrated shell\r\n"))
+	_, _ = termCtl.Write([]byte("\x1b[38;2;143;208;138mPanda Terminal\x1b[0m — integrated shell\r\n"))
 	go func() {
 		buf := make([]byte, 4096)
 		for {
