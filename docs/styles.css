@@ -898,6 +898,34 @@ section[id] {
   bottom: 10%;
 }
 
+.hero-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  transform: translateX(-50%);
+  z-index: 3;
+  margin: 0;
+  padding: 7px 13px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--sage-strong);
+  background: rgba(15, 18, 22, .78);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.app-frame {
+  cursor: grab;
+}
+
+.app-frame:active {
+  cursor: grabbing;
+}
+
 
 /* --------------------------------------------------------------------------
    8. Sections & reveal
