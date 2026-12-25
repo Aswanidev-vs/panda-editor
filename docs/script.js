@@ -1199,6 +1199,10 @@ document.documentElement.classList.add('js');
         if (stopDrag) cleanups.push(stopDrag);
         var stopGallerySwipe = initGalleryObserver(gsap);
         if (stopGallerySwipe) cleanups.push(stopGallerySwipe);
+
+        window.setTimeout(function () {
+          if (ScrollTrigger) ScrollTrigger.refresh();
+        }, 300);
       } else {
         initNoScrollTriggerFallbacks(gsap);
       }
@@ -1211,6 +1215,19 @@ document.documentElement.classList.add('js');
       cleanups.push(function () {
         window.removeEventListener('load', onWindowLoad);
       });
+
+      // Safety net: if a ScrollTrigger never fires (small iframe, fast scroll,
+      // or a browser that swallows the first scroll event), reveal everything
+      // instead of leaving sections invisible.
+      var revealFallback = window.setTimeout(function () {
+        if (!motion.enabled || !motion.gsap) return;
+        document.querySelectorAll('[data-reveal]').forEach(function (el) {
+          if (parseFloat(getComputedStyle(el).opacity) < 0.98) {
+            motion.gsap.to(el, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
+          }
+        });
+      }, 1800);
+      cleanups.push(function () { window.clearTimeout(revealFallback); });
 
       return function () {
         setHeroIntroDone(true);
