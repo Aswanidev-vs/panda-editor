@@ -119,7 +119,7 @@ func main() {
 					if ideUI == nil || width <= 0 {
 						return nil
 					}
-					narrow := width < 860
+					narrow := width < 720
 					if w, ok := ideUI.Lookup("top-menus"); ok {
 						w.Hidden = narrow
 					}

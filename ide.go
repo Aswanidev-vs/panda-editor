@@ -140,6 +140,14 @@ func initLogo() {
 	}
 }
 
+func hDivider() fluidui.Element {
+	return fluidui.FlexRow().Height(fluidui.Px(1)).NoShrink().Background(fluidui.Solid(fluidui.ColorBorder))
+}
+
+func vDivider() fluidui.Element {
+	return fluidui.FlexColumn().Width(fluidui.Px(1)).NoShrink().Background(fluidui.Solid(fluidui.ColorBorder))
+}
+
 func buildIDE() fluidui.Element {
 	initLogo()
 	ideRoot, _ = os.Getwd()
@@ -147,26 +155,26 @@ func buildIDE() fluidui.Element {
 		fluidui.FlexRow(
 			func() fluidui.Element {
 				if logoBitmap != nil {
-					return fluidui.NewImage(fluidui.ImageProps{Image: logoBitmap, Fit: fluidui.ImageContain}).Width(fluidui.Px(42)).Height(fluidui.Px(42))
+					return fluidui.NewImage(fluidui.ImageProps{Image: logoBitmap, Fit: fluidui.ImageContain}).Width(fluidui.Px(34)).Height(fluidui.Px(34))
 				}
-				return fluidui.Text("▰").FontSize(34).Muted()
+				return fluidui.Text("▰").FontSize(28).Muted()
 			}(),
 			fluidui.FlexColumn(
-				fluidui.Text("PANDA EDITOR").FontSize(26).Weight(700),
-				fluidui.Text("A precision instrument for writing software.").FontSize(13).Muted(),
+				fluidui.Text("Panda Editor").FontSize(22).Weight(600),
+				fluidui.Text("Fast, native workspace for writing software.").FontSize(12).Muted(),
 			).Gap(2),
-		).Align(fluidui.AlignCenter).Gap(12),
+		).Align(fluidui.AlignCenter).Gap(10),
 		fluidui.FlexRow(
-			fluidui.NewButton("New File", fluidui.ButtonProps{Icons: fluidui.IconSlots{Leading: icon("file-plus")}, OnClick: func() { openNewFileDialog() }}),
-			fluidui.NewButton("Open File…", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("folder-open")}, OnClick: func() { openFileDialog() }}),
-			fluidui.NewButton("Quick Open", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("search")}, OnClick: func() { quickOpenVisible.Set(true) }}),
-			fluidui.NewButton("Command Palette", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("terminal")}, OnClick: func() { paletteVisible.Set(true) }}),
-		).Gap(8),
-		fluidui.Text("Ctrl+P quick open   ·   Ctrl+Shift+P commands   ·   Ctrl+` terminal   ·   Ctrl+B sidebar   ·   Ctrl+G go to line").FontSize(11).Muted(),
-	).Padding(32).Gap(16)
+			fluidui.NewButton("New File", fluidui.ButtonProps{Icons: fluidui.IconSlots{Leading: icon("file-plus")}, OnClick: func() { openNewFileDialog() }}).Height(fluidui.Px(30)),
+			fluidui.NewButton("Open File…", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("folder-open")}, OnClick: func() { openFileDialog() }}).Height(fluidui.Px(30)),
+			fluidui.NewButton("Quick Open", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("search")}, OnClick: func() { quickOpenVisible.Set(true) }}).Height(fluidui.Px(30)),
+			fluidui.NewButton("Commands", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("terminal")}, OnClick: func() { paletteVisible.Set(true) }}).Height(fluidui.Px(30)),
+		).Gap(6),
+		fluidui.Text("Ctrl+P quick open   ·   Ctrl+Shift+P palette   ·   Ctrl+` terminal   ·   Ctrl+B sidebar   ·   Ctrl+G line").FontSize(11).Muted(),
+	).Padding(36).Gap(14)
 
 	ws, err := fluidui.NewWorkspace([]fluidui.DockPanel{
-		{ID: "welcome", Title: "Welcome", Content: welcome, Fill: true},
+		{ID: "welcome", Title: "Welcome", Icon: icon("sparkles"), Content: welcome, Fill: true},
 	}, fluidui.TabGroup("main", "welcome", "welcome"))
 	if err != nil {
 		panic(err)
@@ -175,9 +183,9 @@ func buildIDE() fluidui.Element {
 
 	// Terminal — deliberately close to the editor's neutral slate surfaces.
 	termTheme := fluidui.TerminalDarkTheme()
-	termTheme.Background = fluidui.RGB(0x0D1117)
-	termTheme.Foreground = fluidui.RGB(0xD5DCE5)
-	termTheme.Cursor = fluidui.RGB(0x6AA2F8)
+	termTheme.Background = fluidui.RGB(0x0D1016)
+	termTheme.Foreground = fluidui.RGB(0xDCE1EA)
+	termTheme.Cursor = fluidui.RGB(0xA7D7A0)
 	termElem := fluidui.NewTerminal(fluidui.TerminalOptions{
 		ID: "ide-terminal",
 		OnInput: func(s string) {
@@ -199,14 +207,19 @@ func buildIDE() fluidui.Element {
 
 	root := fluidui.FlexColumn(
 		topBar(),
+		hDivider(),
 		fluidui.FlexRow(
 			activityBar(),
+			vDivider(),
 			sidebar(),
+			vDivider().BindVisible(sidebarVisible),
 			fluidui.FlexColumn(
 				fluidui.FlexColumn().ID(workspaceHostID).Grow(1).MinHeight(fluidui.Px(0)),
 			).Grow(1).MinHeight(fluidui.Px(0)),
 		).Grow(1).MinHeight(fluidui.Px(0)),
+		hDivider().BindVisible(bottomVisible),
 		bottomPanel,
+		hDivider(),
 		statusBar(),
 		quickOpenDialog(),
 		paletteDialog(),
@@ -234,75 +247,80 @@ func menu(label string, options []fluidui.SelectOption) fluidui.Element {
 }
 
 func topBar() fluidui.Element {
-	menus := fluidui.FlexRow(
-		menu("File", []fluidui.SelectOption{
-			{Value: "file.new", Label: "New File", Shortcut: "Ctrl+N"},
-			{Value: "file.open", Label: "Open File…", Shortcut: "Ctrl+O"},
-			{Value: "file.save", Label: "Save", Shortcut: "Ctrl+S"},
-			{Value: "file.saveAs", Label: "Save As…", Shortcut: "Ctrl+Shift+S"},
-			{Value: "file.rename", Label: "Rename…"},
-			{Value: "file.delete", Label: "Delete…"},
-			{Value: "file.close", Label: "Close Editor", Shortcut: "Ctrl+W"},
-		}),
-		menu("Edit", []fluidui.SelectOption{
-			{Value: "edit.find", Label: "Find and Replace", Shortcut: "Ctrl+H"},
-			{Value: "edit.goto", Label: "Go to Line…", Shortcut: "Ctrl+G"},
-			{Value: "edit.comment", Label: "Toggle Line Comment", Shortcut: "Ctrl+/"},
-			{Value: "edit.deleteLine", Label: "Delete Line", Shortcut: "Ctrl+Shift+K"},
-		}),
-		menu("View", []fluidui.SelectOption{
-			{Value: "view.sidebar", Label: "Toggle Sidebar", Shortcut: "Ctrl+B"},
-			{Value: "view.terminal", Label: "Toggle Terminal", Shortcut: "Ctrl+`"},
-			{Value: "view.search", Label: "Search in Files", Shortcut: "Ctrl+Shift+F"},
-			{Value: "view.git", Label: "Source Control"},
-			{Value: "settings.open", Label: "Settings", Shortcut: "Ctrl+,"},
-		}),
-		menu("Run", []fluidui.SelectOption{
-			{Value: "run.build", Label: "Build"},
-			{Value: "run.test", Label: "Test"},
-		}),
-		menu("Help", []fluidui.SelectOption{
-			{Value: "help.about", Label: "About Panda Editor"},
-		}),
-	).ID("top-menus").Align(fluidui.AlignCenter).Gap(2)
+	menuOptions := []fluidui.SelectOption{
+		{Value: "file.new", Label: "New File", Shortcut: "Ctrl+N"},
+		{Value: "file.open", Label: "Open File…", Shortcut: "Ctrl+O"},
+		{Value: "file.save", Label: "Save", Shortcut: "Ctrl+S"},
+		{Value: "file.saveAs", Label: "Save As…", Shortcut: "Ctrl+Shift+S"},
+		{Value: "file.rename", Label: "Rename…"},
+		{Value: "file.delete", Label: "Delete…"},
+		{Value: "file.close", Label: "Close Editor", Shortcut: "Ctrl+W"},
+		{Value: "sep1", Kind: fluidui.MenuSeparator},
+		{Value: "edit.find", Label: "Find and Replace", Shortcut: "Ctrl+H"},
+		{Value: "edit.goto", Label: "Go to Line…", Shortcut: "Ctrl+G"},
+		{Value: "edit.comment", Label: "Toggle Line Comment", Shortcut: "Ctrl+/"},
+		{Value: "edit.deleteLine", Label: "Delete Line", Shortcut: "Ctrl+Shift+K"},
+		{Value: "sep2", Kind: fluidui.MenuSeparator},
+		{Value: "view.sidebar", Label: "Toggle Sidebar", Shortcut: "Ctrl+B"},
+		{Value: "view.terminal", Label: "Toggle Terminal", Shortcut: "Ctrl+`"},
+		{Value: "view.search", Label: "Search in Files", Shortcut: "Ctrl+Shift+F"},
+		{Value: "view.git", Label: "Source Control"},
+		{Value: "settings.open", Label: "Settings", Shortcut: "Ctrl+,"},
+		{Value: "sep3", Kind: fluidui.MenuSeparator},
+		{Value: "run.build", Label: "Build"},
+		{Value: "run.test", Label: "Test"},
+		{Value: "sep4", Kind: fluidui.MenuSeparator},
+		{Value: "help.about", Label: "About Panda Editor"},
+	}
+	menuButton := fluidui.NewDropdownMenu("☰", fluidui.DropdownMenuProps{
+		Variant:  fluidui.Ghost,
+		Options:  menuOptions,
+		OnAction: func(v string) { runIDECommand(v) },
+	}).ID("top-menus")
 
-	brandMark := fluidui.Text("▰").FontSize(16).Muted()
+	brandMark := fluidui.Text("▰").FontSize(14).Muted()
 	if logoBitmap != nil {
 		brandMark = fluidui.NewImage(fluidui.ImageProps{Image: logoBitmap, Fit: fluidui.ImageContain}).
-			Width(fluidui.Px(20)).Height(fluidui.Px(20))
+			Width(fluidui.Px(18)).Height(fluidui.Px(18))
 	}
 	brand := fluidui.FlexRow(
 		brandMark,
-		fluidui.FlexColumn(
-			fluidui.Text("PANDA").FontSize(12).Weight(700),
-			fluidui.Text("EDITOR").FontSize(9).Muted(),
-		).Gap(0),
+		fluidui.Text("panda").FontSize(12).Weight(600),
+		fluidui.Text("/").FontSize(11).Muted(),
+		fluidui.Text(filepath.Base(ideRoot)).FontSize(12).Muted().Truncate(),
 	).Align(fluidui.AlignCenter).Gap(6)
 
 	return fluidui.FlexRow(
-		fluidui.FlexRow(brand, menus).Align(fluidui.AlignCenter).Gap(10),
+		fluidui.FlexRow(menuButton.Width(fluidui.Px(26)).Height(fluidui.Px(26)), brand).Align(fluidui.AlignCenter).Gap(6),
 		fluidui.FlexRow(
-			fluidui.NewButton("Search files, commands…", fluidui.ButtonProps{
+			fluidui.NewButton("Search files or run command…", fluidui.ButtonProps{
 				Variant: fluidui.Secondary,
 				Icons:   fluidui.IconSlots{Leading: icon("search")},
 				OnClick: func() { quickOpenVisible.Set(true) },
-			}).ID("top-search").Basis(fluidui.Px(220)).Grow(1).MaxWidth(fluidui.Px(420)).Height(fluidui.Px(30)),
-			fluidui.Text("Ctrl P").ID("top-search-hint").FontSize(11).Muted(),
-		).Align(fluidui.AlignCenter).Gap(8).Grow(1).Justify(fluidui.JustifyCenter),
+			}).ID("top-search").Basis(fluidui.Px(220)).Grow(1).MaxWidth(fluidui.Px(460)).Height(fluidui.Px(26)).
+				Border(1, fluidui.Solid(fluidui.ColorBorder)).Radius(5),
+			fluidui.Text("Ctrl+P").ID("top-search-hint").FontSize(10).Muted().
+				Padding(2, 6).Background(fluidui.Solid(fluidui.ColorMuted)).Border(1, fluidui.Solid(fluidui.ColorBorder)).Radius(4),
+		).Align(fluidui.AlignCenter).Gap(6).Grow(1).Justify(fluidui.JustifyCenter),
 		fluidui.FlexRow(
-			iconButton("Save File", "top-save", icon("save"), fluidui.Ghost, func() { saveActive() }),
-			iconButton("Toggle Sidebar", "top-sidebar", icon("panel-left"), fluidui.Ghost, func() {
-				sidebarVisible.Set(!sidebarVisible.Get())
-			}),
+			iconButton("Save File", "top-save", icon("save"), fluidui.Ghost, func() { saveActive() }).Width(fluidui.Px(26)).Height(fluidui.Px(26)),
+			iconButton("Run", "top-run", icon("play"), fluidui.Ghost, func() {
+				bottomVisible.Set(true)
+				setBottomTab("terminal")
+				runInTerminal("go run .")
+			}).Width(fluidui.Px(26)).Height(fluidui.Px(26)),
 			iconButton("Toggle Terminal", "top-terminal", icon("terminal"), fluidui.Ghost, func() {
 				toggleTerminalPanel()
-			}),
+			}).Width(fluidui.Px(26)).Height(fluidui.Px(26)),
+			iconButton("Toggle Sidebar", "top-sidebar", icon("panel-left"), fluidui.Ghost, func() {
+				sidebarVisible.Set(!sidebarVisible.Get())
+			}).Width(fluidui.Px(26)).Height(fluidui.Px(26)),
 			iconButton("Settings", "top-settings", icon("settings"), fluidui.Ghost, func() {
 				settingsVisible.Set(true)
-			}),
-		).Align(fluidui.AlignCenter).Gap(4),
-	).Align(fluidui.AlignCenter).Padding(7, 12).Height(fluidui.Px(44)).
-		Background(fluidui.Solid(fluidui.ColorBackground)).Border(1, fluidui.Solid(fluidui.ColorBorder))
+			}).Width(fluidui.Px(26)).Height(fluidui.Px(26)),
+		).Align(fluidui.AlignCenter).Gap(2),
+	).Align(fluidui.AlignCenter).Padding(0, 10).Height(fluidui.Px(38)).Radius(0).
+		Background(fluidui.Solid(fluidui.ColorCard))
 }
 
 func activityBar() fluidui.Element {
@@ -311,7 +329,7 @@ func activityBar() fluidui.Element {
 			activeView.Set(key)
 			sidebarVisible.Set(true)
 			highlightActivity(key)
-		}).Width(fluidui.Px(38)).Height(fluidui.Px(38))
+		}).Width(fluidui.Px(30)).Height(fluidui.Px(30)).Radius(5)
 	}
 	return fluidui.FlexColumn(
 		item("explorer", "Explorer", "folder-open"),
@@ -322,9 +340,9 @@ func activityBar() fluidui.Element {
 		fluidui.FlexColumn().Grow(1),
 		iconButton("Settings", "activity-settings", icon("settings"), fluidui.Ghost, func() {
 			settingsVisible.Set(true)
-		}).Width(fluidui.Px(38)).Height(fluidui.Px(38)),
-	).Width(fluidui.Px(50)).NoShrink().Padding(8, 6).Gap(7).
-		Background(fluidui.Solid(fluidui.ColorSidebar)).Border(1, fluidui.Solid(fluidui.ColorBorder))
+		}).Width(fluidui.Px(30)).Height(fluidui.Px(30)).Radius(5),
+	).Width(fluidui.Px(42)).NoShrink().Align(fluidui.AlignCenter).Padding(6, 0).Gap(4).
+		Background(fluidui.Solid(fluidui.ColorSidebar))
 }
 
 func highlightActivity(key string) {
@@ -349,31 +367,34 @@ func sidebar() fluidui.Element {
 		Page("git", sourceControlPage()).
 		Page("run", runPage()).
 		Page("extensions", extensionsPage())
-	return fluidui.FlexColumn(pages).Width(fluidui.Px(286)).NoShrink().MinHeight(fluidui.Px(0)).
-		Background(fluidui.Solid(fluidui.ColorSidebar)).Border(1, fluidui.Solid(fluidui.ColorBorder)).
+	return fluidui.FlexColumn(pages).Width(fluidui.Px(244)).NoShrink().MinHeight(fluidui.Px(0)).
+		Background(fluidui.Solid(fluidui.ColorSidebar)).
 		BindVisible(sidebarVisible)
 }
 
 func bottomPanelView(termElem fluidui.Element) fluidui.Element {
-	tab := func(key, label string) fluidui.Element {
-		return fluidui.Button(label).Variant(fluidui.Ghost).
-			OnClick(func() { setBottomTab(key) }).Height(fluidui.Px(28)).Padding(4, 10).
-			ID("bottom-tab-" + key)
+	tab := func(key, label, iconName string) fluidui.Element {
+		return fluidui.NewButton(label, fluidui.ButtonProps{
+			Variant: fluidui.Ghost,
+			Icons:   fluidui.IconSlots{Leading: icon(iconName)},
+			OnClick: func() { setBottomTab(key) },
+		}).Height(fluidui.Px(24)).Padding(2, 8).ID("bottom-tab-" + key)
 	}
 	pages := fluidui.Pages(bottomTab).ID("bottom-pages").
-		Page("terminal", fluidui.FlexColumn(termElem).Grow(1).MinHeight(fluidui.Px(0)).Padding(6)).
+		Page("terminal", fluidui.FlexColumn(termElem).Grow(1).MinHeight(fluidui.Px(0)).Padding(4)).
 		Page("problems", problemsPanel()).
 		Page("output", outputPanel())
 	return fluidui.FlexColumn(
 		fluidui.FlexRow(
-			tab("terminal", "Terminal"),
-			tab("problems", "Problems"),
-			tab("output", "Output"),
+			tab("terminal", "Terminal", "terminal"),
+			tab("problems", "Problems", "circle-alert"),
+			tab("output", "Output", "file-text"),
 			fluidui.FlexColumn().Grow(1),
 			iconButton("Close Panel", "bottom-close", icon("x"), fluidui.Ghost, func() { bottomVisible.Set(false) }).
-				Width(fluidui.Px(28)).Height(fluidui.Px(28)),
-		).Align(fluidui.AlignCenter).Gap(2).Padding(3, 10).Height(fluidui.Px(34)).
-			Background(fluidui.Solid(fluidui.ColorSidebar)).Border(1, fluidui.Solid(fluidui.ColorBorder)),
+				Width(fluidui.Px(24)).Height(fluidui.Px(24)),
+		).Align(fluidui.AlignCenter).Gap(4).Padding(0, 10).Height(fluidui.Px(34)).
+			Background(fluidui.Solid(fluidui.ColorCard)),
+		hDivider(),
 		pages,
 	).Height(fluidui.Px(200)).MinHeight(fluidui.Px(100)).BindVisible(bottomVisible).
 		Background(fluidui.Solid(fluidui.ColorBackground))
@@ -411,10 +432,9 @@ func toggleTerminalPanel() {
 }
 
 func panelHeader(title string, actions ...fluidui.Element) fluidui.Element {
-	row := []fluidui.Element{fluidui.Text(title).FontSize(12).Weight(600).Muted().Grow(1)}
+	row := []fluidui.Element{fluidui.Text(strings.ToUpper(title)).FontSize(10).Weight(600).Muted().Grow(1)}
 	row = append(row, actions...)
-	return fluidui.FlexRow(row...).Align(fluidui.AlignCenter).Gap(4).Padding(7, 10).Height(fluidui.Px(38)).
-		Border(1, fluidui.Solid(fluidui.ColorBorder))
+	return fluidui.FlexRow(row...).Align(fluidui.AlignCenter).Gap(2).Padding(0, 10).Height(fluidui.Px(34))
 }
 
 func explorerPage() fluidui.Element {
@@ -423,9 +443,9 @@ func explorerPage() fluidui.Element {
 		ID:        explorerID,
 		Nodes:     buildFileNodes(ideRoot),
 		Expanded:  []string{abs},
-		RowHeight: 26,
-		TextSize:  13,
-		Indent:    16,
+		RowHeight: 24,
+		TextSize:  12,
+		Indent:    14,
 		Guides:    true,
 		OnSelect: func(id string) {
 			if st, err := os.Stat(id); err == nil && !st.IsDir() {
@@ -442,9 +462,9 @@ func explorerPage() fluidui.Element {
 
 	return fluidui.FlexColumn(
 		panelHeader("Explorer",
-			iconButton("New File", "explorer-new-file", icon("file-plus"), fluidui.Ghost, func() { openNewFileDialog() }),
-			iconButton("New Folder", "explorer-new-folder", icon("folder-plus"), fluidui.Ghost, func() { openNewFolderDialog() }),
-			iconButton("Refresh", "explorer-refresh", icon("refresh-cw"), fluidui.Ghost, func() { refreshExplorer() }),
+			iconButton("New File", "explorer-new-file", icon("file-plus"), fluidui.Ghost, func() { openNewFileDialog() }).Width(fluidui.Px(24)).Height(fluidui.Px(24)),
+			iconButton("New Folder", "explorer-new-folder", icon("folder-plus"), fluidui.Ghost, func() { openNewFolderDialog() }).Width(fluidui.Px(24)).Height(fluidui.Px(24)),
+			iconButton("Refresh", "explorer-refresh", icon("refresh-cw"), fluidui.Ghost, func() { refreshExplorer() }).Width(fluidui.Px(24)).Height(fluidui.Px(24)),
 		),
 		treeElem,
 	).Grow(1).MinHeight(fluidui.Px(0))
@@ -561,20 +581,20 @@ func outputPanel() fluidui.Element {
 func statusBar() fluidui.Element {
 	return fluidui.FlexRow(
 		fluidui.FlexRow(
-			fluidui.Text("").BindText(gitBranch).FontSize(11),
-			fluidui.Text("  ⊗ 0").FontSize(11).Muted(),
-			fluidui.Text("  ⚠ 0").FontSize(11).Muted(),
-		).Align(fluidui.AlignCenter).Gap(6),
-		fluidui.Text("").BindText(statusMessage).FontSize(11).Muted().Truncate().Grow(1).Margin(0, 16),
+			fluidui.Text("").BindText(gitBranch).FontSize(11).Weight(500),
+			fluidui.Text("⊗ 0").FontSize(11).Muted(),
+			fluidui.Text("⚠ 0").FontSize(11).Muted(),
+		).Align(fluidui.AlignCenter).Gap(10),
+		fluidui.Text("").BindText(statusMessage).FontSize(11).Muted().Truncate().Grow(1).Margin(0, 14),
 		fluidui.FlexRow(
-			fluidui.Text("").BindText(cursorReadout).FontSize(11),
-			fluidui.Text("Spaces: 4").FontSize(11),
-			fluidui.Text("UTF-8").FontSize(11),
-			fluidui.Text("LF").FontSize(11),
-			fluidui.Text("").BindText(languageReadout).FontSize(11).Muted(),
-		).Align(fluidui.AlignCenter).Gap(14),
-	).Justify(fluidui.SpaceBetween).Align(fluidui.AlignCenter).Height(fluidui.Px(26)).Padding(4, 10).
-		Background(fluidui.Solid(fluidui.ColorBackground)).Border(1, fluidui.Solid(fluidui.ColorBorder))
+			fluidui.Text("").BindText(cursorReadout).FontSize(11).Muted(),
+			fluidui.Text("Spaces: 4").FontSize(11).Muted(),
+			fluidui.Text("UTF-8").FontSize(11).Muted(),
+			fluidui.Text("LF").FontSize(11).Muted(),
+			fluidui.Text("").BindText(languageReadout).FontSize(11).Weight(500),
+		).Align(fluidui.AlignCenter).Gap(12),
+	).Justify(fluidui.SpaceBetween).Align(fluidui.AlignCenter).Height(fluidui.Px(24)).Padding(0, 10).
+		Background(fluidui.Solid(fluidui.ColorCard))
 }
 
 // ---------- keyboard-accessible dialogs ----------
@@ -946,15 +966,38 @@ func openFile(path string) {
 	}
 	ideDocs[path] = doc
 	ideDocOrder = append(ideDocOrder, path)
+	docIconName, docDetail, _ := fileIconInfo(doc.title, false)
 	editor := fluidui.NewTextarea(fluidui.TextareaProps{LineNumbers: true, Value: displayText}).
 		ID(doc.editorID).BindValue(doc.prop).WithSyntax(syntax.ForFilename(path)).
 		FontSize(fontSize.Get()).
 		OnChange(func(text string) { docChanged(doc, text) }).Fluid().Grow(1)
-	crumb := fluidui.Text(relToRoot(path)).FontSize(11).Muted().Truncate().Fluid().Padding(4, 12).
-		Background(fluidui.Solid(fluidui.ColorCard)).Border(1, fluidui.Solid(fluidui.ColorBorder))
-	content := fluidui.FlexColumn(crumb, editor).Grow(1).MinHeight(fluidui.Px(0))
+	crumbPath := strings.ReplaceAll(relToRoot(path), string(filepath.Separator), "  ›  ")
+	crumbChildren := []fluidui.Element{
+		fluidui.NewIcon(icon(docIconName), fluidui.IconOptions{}).Size(13, 13),
+		fluidui.Text(crumbPath).FontSize(11).Muted().Truncate().Grow(1),
+	}
+	if docDetail != "" {
+		crumbChildren = append(crumbChildren,
+			fluidui.Text(docDetail).FontSize(9).Weight(600).Muted().
+				Padding(1, 5).Background(fluidui.Solid(fluidui.ColorMuted)).Radius(3),
+		)
+	}
+	crumbChildren = append(crumbChildren,
+		iconButton("Save File", doc.editorID+"-save", icon("save"), fluidui.Ghost, func() {
+			ideActiveDoc = doc.path
+			saveActive()
+		}).Width(fluidui.Px(22)).Height(fluidui.Px(22)).Radius(4),
+		iconButton("Close File", doc.editorID+"-close", icon("x"), fluidui.Ghost, func() {
+			ideActiveDoc = doc.path
+			closeActive()
+		}).Width(fluidui.Px(22)).Height(fluidui.Px(22)).Radius(4),
+	)
+	crumb := fluidui.FlexRow(crumbChildren...).Align(fluidui.AlignCenter).Gap(6).
+		Height(fluidui.Px(28)).Padding(0, 10).
+		Background(fluidui.Solid(fluidui.ColorCard))
+	content := fluidui.FlexColumn(crumb, hDivider(), editor).Grow(1).MinHeight(fluidui.Px(0))
 	panel := fluidui.DockPanel{
-		ID: doc.panelID, Title: doc.title, Content: content, Fill: true,
+		ID: doc.panelID, Title: doc.title, Icon: icon(docIconName), Content: content, Fill: true,
 	}
 	if ideWorkspace != nil {
 		if err := ideWorkspace.AddPanel(panel, fluidui.DockTarget{Node: "main", Edge: fluidui.DockCenter}); err != nil {

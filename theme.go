@@ -6,71 +6,70 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/fluidui/skins"
 )
 
-// pandaFamily is Panda Editor's visual identity: a quiet native workspace.
-// Neutral slate surfaces, platform-like cobalt actions, and restrained rules
-// keep the chrome subordinate to the code.
+// pandaFamily is Panda Editor's visual identity: "Graphite & Sage".
+// Sharp GPUI-inspired layered graphite surfaces, subtle 1px hairlines, soft sage accent.
 const pandaThemeJSON = `{
-  "extends": "australis",
+  "extends": "borealis",
   "tokens": {
-    "radius": "4px"
+    "radius": "6px"
   },
   "light": {
-    "background": "#F3F5F7",
-    "foreground": "#1D232B",
-    "card": "#FFFFFF",
-    "cardForeground": "#1D232B",
+    "background": "#FFFFFF",
+    "foreground": "#181A20",
+    "card": "#F5F6F8",
+    "cardForeground": "#181A20",
     "popover": "#FFFFFF",
-    "popoverForeground": "#1D232B",
-    "primary": "#2563C7",
+    "popoverForeground": "#181A20",
+    "primary": "#3F7D3B",
     "primaryForeground": "#FFFFFF",
-    "secondary": "#E9EDF2",
-    "secondaryForeground": "#334155",
-    "muted": "#EEF1F4",
-    "mutedForeground": "#657080",
-    "accent": "#DCE8FA",
-    "accentForeground": "#1F4F98",
-    "destructive": "#B42318",
+    "secondary": "#E9ECEF",
+    "secondaryForeground": "#232730",
+    "muted": "#F0F2F5",
+    "mutedForeground": "#636A78",
+    "accent": "#E3EFE2",
+    "accentForeground": "#1D3B1B",
+    "destructive": "#C93F35",
     "destructiveForeground": "#FFFFFF",
-    "border": "#D6DCE5",
-    "input": "#C8D0DB",
-    "ring": "#2563C7",
-    "sidebar": "#E8ECF1",
-    "sidebarForeground": "#27313D",
-    "sidebarPrimary": "#2563C7",
+    "border": "#E1E4EA",
+    "input": "#D7DCE4",
+    "ring": "#3F7D3B",
+    "sidebar": "#F3F4F6",
+    "sidebarForeground": "#323742",
+    "sidebarPrimary": "#3F7D3B",
     "sidebarPrimaryForeground": "#FFFFFF",
-    "sidebarAccent": "#DCE7F6",
-    "sidebarAccentForeground": "#1F4F98",
-    "sidebarBorder": "#D2D9E2",
-    "sidebarRing": "#2563C7"
+    "sidebarAccent": "#E3EFE2",
+    "sidebarAccentForeground": "#1D3B1B",
+    "sidebarBorder": "#E1E4EA",
+    "sidebarRing": "#3F7D3B"
   },
   "dark": {
-    "background": "#16191D",
-    "foreground": "#E8ECF1",
-    "card": "#1C2025",
-    "cardForeground": "#E8ECF1",
-    "popover": "#242A31",
-    "popoverForeground": "#E8ECF1",
-    "primary": "#6AA2F8",
-    "primaryForeground": "#0E1A2E",
-    "secondary": "#252B33",
-    "secondaryForeground": "#D5DCE5",
-    "muted": "#20252B",
-    "mutedForeground": "#9DA7B4",
-    "accent": "#253A59",
-    "accentForeground": "#C7DDFF",
-    "destructive": "#F07C72",
-    "destructiveForeground": "#FFFFFF",
-    "border": "#303741",
-    "input": "#39424D",
-    "ring": "#6AA2F8",
-    "sidebar": "#121519",
-    "sidebarForeground": "#C7CFDA",
-    "sidebarPrimary": "#6AA2F8",
-    "sidebarPrimaryForeground": "#0E1A2E",
-    "sidebarAccent": "#202A37",
-    "sidebarAccentForeground": "#C7DDFF",
-    "sidebarBorder": "#29313A",
-    "sidebarRing": "#6AA2F8"
+    "background": "#0F1115",
+    "foreground": "#E6E8ED",
+    "card": "#181A20",
+    "cardForeground": "#E6E8ED",
+    "popover": "#1D2028",
+    "popoverForeground": "#E6E8ED",
+    "primary": "#8FD08A",
+    "primaryForeground": "#0D1A0E",
+    "secondary": "#232732",
+    "secondaryForeground": "#D8DCE5",
+    "muted": "#1E2129",
+    "mutedForeground": "#7D8494",
+    "accent": "#232C24",
+    "accentForeground": "#C8E6C3",
+    "destructive": "#F07167",
+    "destructiveForeground": "#1A0B09",
+    "border": "#262A34",
+    "input": "#2A2F3B",
+    "ring": "#8FD08A",
+    "sidebar": "#14161B",
+    "sidebarForeground": "#B5BAC6",
+    "sidebarPrimary": "#8FD08A",
+    "sidebarPrimaryForeground": "#0D1A0E",
+    "sidebarAccent": "#222630",
+    "sidebarAccentForeground": "#E6E8ED",
+    "sidebarBorder": "#262A34",
+    "sidebarRing": "#8FD08A"
   }
 }`
 
@@ -78,7 +77,7 @@ func pandaFamily() skins.Family {
 	fam, err := skins.ParseTheme("panda", []byte(pandaThemeJSON))
 	if err != nil {
 		log.Printf("panda theme parse: %v", err)
-		if fallback, ok := skins.Lookup(skins.Australis); ok {
+		if fallback, ok := skins.Lookup(skins.Borealis); ok {
 			return fallback
 		}
 	}
