@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://v3.wails.io/schemas/wails.v3.json
+version: 3
+project:
+  name: panda-editor
+  product_name: Panda Editor
+  identifier: dev.aswanidev.pandaeditor
+  version: 3.0.0
+  binary_name: panda-editor
+  company: Aswanidev
+  description: A high-performance, aesthetically superior alternative to VS Code
+  copyright: © 2026, Aswanidev
+  comments: This is a comment
+  native: true
+  icon: build/appicon.png
+frontend:
+  disabled: true
+build:
+  output: bin
+dev:
+  watch: ['**/*.go', go.mod, go.sum, wails.yaml]
+darwin:
+  minimum_version: "13.0"
+  formats: [dmg]
+windows:
+  formats: [nsis]
+linux:
+  formats: [deb, rpm, archlinux, appimage]
+packages:
+  dmg:
+    background: build/darwin/dmg-background.png
+  deb:
+    maintainer: Aswanidev <apploginer123@gmail.com>
+  rpm:
+    maintainer: Aswanidev <apploginer123@gmail.com>
+  archlinux:
+    maintainer: Aswanidev <apploginer123@gmail.com>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panda Editor — Native speed. GPU-drawn calm.</title>
+  <meta name="description" content="Panda Editor is a GPU-rendered desktop IDE written in Go with Wails 3.2 FluidUI: integrated terminal, command palette, Git, search, webview fallback and the cli-panda terminal editor.">
+  <meta name="theme-color" content="#0E1014">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Spline+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top">
+      <img class="brand-mark" src="assets/logo.png" alt="Panda Editor logo" width="32" height="32">
+      <span class="brand-name">Panda Editor</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="nav-links" id="site-nav" aria-label="Primary">
+      <a href="#workbench">Workbench</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#cli">CLI</a>
+      <a href="#download">Download</a>
+    </nav>
+    <a class="btn btn-primary header-cta" href="#download">Build it</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Wails 3.2 · FluidUI · Go</p>
+        <h1 class="hero-title" id="hero-title">
+          <span class="line"><span class="line-inner">Native speed.</span></span>
+          <span class="line"><span class="line-inner"><span class="accent">GPU-drawn</span></span></span>
+          <span class="line"><span class="line-inner">calm.</span></span>
+        </h1>
+        <p class="hero-lede">
+          Panda Editor is a native desktop IDE with a GPU-rendered FluidUI interface and a Go backend. Terminal, command palette, Git, search and sessions live in one window — with a minimal webview fallback when there is no GPU, and <code>cli-panda</code> when you would rather stay in the shell.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#workbench">Explore the workbench</a>
+          <a class="btn btn-ghost" href="#architecture">Read the architecture</a>
+        </div>
+        <ul class="hero-meta">
+          <li>Go 1.27</li>
+          <li>Wails 3.2.0</li>
+          <li>FluidUI · GPU</li>
+          <li>Windows · macOS · Linux</li>
+        </ul>
+      </div>
+
+      <div class="hero-stage">
+        <div class="ribbon" aria-hidden="true"></div>
+        <img class="panda-peek" src="assets/logo.png" alt="Panda Editor mascot peeking over a code window" width="270" height="180">
+        <div class="app-frame">
+          <div class="app-chrome">
+            <span class="dot dot-red" aria-hidden="true"></span>
+            <span class="dot dot-amber" aria-hidden="true"></span>
+            <span class="dot dot-green" aria-hidden="true"></span>
+            <span class="app-title">panda-editor — main.go</span>
+          </div>
+          <img class="app-shot" src="assets/shot.png" alt="Panda Editor workspace showing the file explorer and Go editor" width="1800" height="1124" decoding="async" fetchpriority="high">
+        </div>
+        <span class="float-tag float-tag-a">GPU-rendered</span>
+        <span class="float-tag float-tag-b">Written in Go</span>
+        <p class="hero-hint">Drag the window. Filter the palette. Swipe the gallery.</p>
+      </div>
+    </section>
+
+    <section class="section workbench" id="workbench" aria-labelledby="workbench-title">
+      <div class="section-head">
+        <span class="section-index">01</span>
+        <h2 id="workbench-title">A whole workspace, not a text box.</h2>
+        <p class="section-lede">Explorer, editor tabs, palette, terminal, Git status and search sit in one window drawn directly by FluidUI — not wrapped around a browser.</p>
+      </div>
+
+      <div class="workbench-grid">
+        <article class="feature-lead" data-reveal>
+          <span class="feature-label">Workbench</span>
+          <h3>Everything in reach, nothing in the way.</h3>
+          <p>Panda Editor lays out the workspace like a desktop IDE should: an activity rail, project explorer, tabbed editor and a bottom panel for the integrated terminal. The Graphite &amp; Sage palette keeps the chrome quiet so your code stays the brightest thing on screen.</p>
+          <ul class="feature-points">
+            <li><strong>Tabbed editor</strong> with save, save-as, rename, delete and dirty-state titles.</li>
+            <li><strong>Explorer</strong> with language-aware icons and type labels, new file, new folder and refresh.</li>
+            <li><strong>Project search</strong> with match-case, regex and whole-word filters.</li>
+            <li><strong>Find and replace</strong>, go-to-line, comment toggle, line move and duplicate.</li>
+          </ul>
+        </article>
+
+        <div class="feature-stack">
+          <article class="feature-item" data-reveal>
+            <span class="feature-index">01</span>
+            <h3>Quick open that keeps up</h3>
+            <p>Tap Ctrl+P to fuzzy-find files across the workspace, or Ctrl+Shift+P for the command palette. Both open in a dialog over the editor, so the next file is a few keystrokes away.</p>
+          </article>
+          <article class="feature-item" data-reveal>
+            <span class="feature-index">02</span>
+            <h3>Git without leaving the editor</h3>
+            <p>Source Control lists the current branch and changed files, and takes a commit message in place. The status bar keeps the branch in view, and Ctrl+Shift+G jumps straight to the panel.</p>
+          </article>
+          <article class="feature-item" data-reveal>
+            <span class="feature-index">03</span>
+            <h3>Terminal that behaves like a terminal</h3>
+            <p>On Windows the bottom panel runs on native ConPTY, so colour output, tab completion, arrow-key history and Ctrl+C work as expected. macOS and Linux use an interactive shell pipe; Build and Test send commands straight to the panel.</p>
+          </article>
+        </div>
+
+        <div class="palette-demo" id="palette-demo" data-reveal>
+          <div class="demo-head">
+            <span class="demo-label">Try it — command palette</span>
+            <kbd>Ctrl K</kbd>
+          </div>
+          <div class="palette-window">
+            <div class="palette-input-row">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-4-4"></path>
+              </svg>
+              <input id="palette-input" class="palette-input" type="text" placeholder="Type a command…" autocomplete="off" spellcheck="false" aria-label="Filter commands" aria-controls="palette-list">
+            </div>
+            <ul class="palette-list" id="palette-list" role="listbox" aria-label="Commands">
+              <li class="palette-row" data-command="new-file" data-keywords="new file create buffer document ctrl n" role="option" tabindex="0">
+                <span class="palette-row-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                    <path d="M14 3v5h5"></path>
+                    <path d="M12 12v6M9 15h6"></path>
+                  </svg>
+                </span>
+                <span class="palette-row-title">New File</span>
+                <kbd>Ctrl N</kbd>
+              </li>
+              <li class="palette-row" data-command="quick-open" data-keywords="quick open fuzzy finder files workspace go to file ctrl p" role="option" tabindex="0">
+                <span class="palette-row-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <circle cx="12" cy="13" r="2.5"></circle>
+                    <path d="m14 15 2 2"></path>
+                  </svg>
+                </span>
+                <span class="palette-row-title">Quick Open</span>
+                <kbd>Ctrl P</kbd>
+              </li>
+              <li class="palette-row" data-command="toggle-terminal" data-keywords="toggle terminal shell panel console conpty command line ctrl backtick ctrl j" role="option" tabindex="0">
+                <span class="palette-row-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <path d="m4 17 6-6-6-6"></path>
+                    <path d="M12 19h8"></path>
+                  </svg>
+                </span>
+                <span class="palette-row-title">Toggle Terminal</span>
+                <kbd>Ctrl J</kbd>
+              </li>
+              <li class="palette-row" data-command="goto-line" data-keywords="go to line jump cursor number ctrl g" role="option" tabindex="0">
+                <span class="palette-row-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <path d="M4 6h16M4 12h9M4 18h16"></path>
+                    <path d="m17 14 3 3-3 3"></path>
+                  </svg>
+                </span>
+                <span class="palette-row-title">Go to Line</span>
+                <kbd>Ctrl G</kbd>
+              </li>
+              <li class="palette-row" data-command="search-in-files" data-keywords="search in files find project grep workspace regex match case whole word ctrl shift f" role="option" tabindex="0">
+                <span class="palette-row-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="m20 20-4-4"></path>
+                    <path d="M8 11h6M11 8v6"></path>
+                  </svg>
+                </span>
+                <span class="palette-row-title">Search in Files</span>
+                <kbd>Ctrl Shift F</kbd>
+              </li>
+              <li class="palette-row" data-command="toggle-sidebar" data-keywords="toggle sidebar explorer hide show panel ctrl b" role="option" tabindex="0">
+                <span class="palette-row-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <path d="M9 4v16"></path>
+                  </svg>
+                </span>
+                <span class="palette-row-title">Toggle Sidebar</span>
+                <kbd>Ctrl B</kbd>
+              </li>
+              <li class="palette-row" data-command="open-settings" data-keywords="open settings preferences options config theme font size appearance ctrl comma" role="option" tabindex="0">
+                <span class="palette-row-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                    <path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"></path>
+                    <circle cx="16" cy="6" r="2"></circle>
+                    <circle cx="8" cy="12" r="2"></circle>
+                    <circle cx="14" cy="18" r="2"></circle>
+                  </svg>
+                </span>
+                <span class="palette-row-title">Open Settings</span>
+                <kbd>Ctrl ,</kbd>
+              </li>
+            </ul>
+            <p class="palette-status" id="palette-status" aria-live="polite">7 commands ready</p>
+          </div>
+        </div>
+
+        <div class="terminal-card" data-reveal>
+          <div class="terminal-head">
+            <span class="dot dot-red" aria-hidden="true"></span>
+            <span class="dot dot-amber" aria-hidden="true"></span>
+            <span class="dot dot-green" aria-hidden="true"></span>
+            <span class="terminal-title">panda — integrated terminal</span>
+          </div>
+          <pre class="terminal-body" aria-label="Build output in the integrated terminal"><code id="terminal-type"></code><span class="terminal-cursor" aria-hidden="true"></span></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section architecture" id="architecture" aria-labelledby="architecture-title">
+      <div class="section-head">
+        <span class="section-index">02</span>
+        <h2 id="architecture-title">Native bones. GPU blood.</h2>
+        <p class="section-lede">One window, three layers, and a terminal sibling. Here is what runs where — and what happens when a machine has no GPU.</p>
+      </div>
+
+      <div class="arch-layout">
+        <div class="arch-copy">
+          <div class="arch-point" data-reveal>
+            <h3>Go backend</h3>
+            <p>Files, the workspace tree, search, Git, settings and the terminal process are all driven from Go. The main window boots no browser engine and no JavaScript toolchain, and the sibling <code>cli-panda</code> takes the same Go-only approach to the terminal.</p>
+          </div>
+          <div class="arch-point" data-reveal>
+            <h3>Wails 3.2 host</h3>
+            <p>Wails 3.2 owns the native window, keybindings and application lifecycle. If the FluidUI window cannot start, Panda Editor opens a small webview fallback with a plain text buffer instead of failing to launch.</p>
+          </div>
+          <div class="arch-point" data-reveal>
+            <h3>FluidUI on the GPU</h3>
+            <p>Every control — rail, explorer, tabs, command dialogs and terminal — is a FluidUI element drawn on the GPU, not an HTML control. On a GPU-less VM, <code>WAILS_FLUIDUI_SOFTWARE=1</code> switches FluidUI to software rendering.</p>
+          </div>
+        </div>
+
+        <div class="arch-diagram" id="arch-diagram" data-reveal>
+          <svg class="arch-lines" id="arch-lines" viewBox="0 0 520 360" aria-hidden="true" focusable="false">
+            <path class="arch-line" d="M 140 43 C 208 12, 312 12, 386 43"></path>
+            <path class="arch-line" d="M 382 79 C 342 108, 304 118, 276 158"></path>
+            <path class="arch-line" d="M 420 79 C 405 170, 240 250, 152 288"></path>
+            <path class="arch-line" d="M 458 79 C 488 142, 474 220, 446 288"></path>
+          </svg>
+          <div class="arch-node node-app" data-node="app">Go backend</div>
+          <div class="arch-node node-wails" data-node="wails">Wails 3.2</div>
+          <div class="arch-node node-fluid" data-node="fluid">FluidUI · GPU</div>
+          <div class="arch-node node-web" data-node="web">Webview fallback</div>
+          <div class="arch-node node-cli" data-node="cli">cli-panda</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section gallery" id="gallery" aria-labelledby="gallery-heading">
+      <div class="section-head">
+        <span class="section-index">03</span>
+        <h2 id="gallery-heading">Look at it in motion.</h2>
+        <p class="section-lede">Four real captures of the workspace: the editor at rest, title-bar search, the status bar at work and the explorer with language-aware icons.</p>
+      </div>
+
+      <div class="gallery-shell" data-reveal>
+        <div class="gallery-tabs" role="tablist" aria-label="Panda Editor screenshots">
+          <button class="gallery-tab is-active" id="gallery-tab-1" type="button" role="tab" aria-selected="true" aria-controls="gallery-panel" data-src="assets/shot.png" data-title="The main workspace" data-caption="Editor, explorer, status bar and the Graphite &amp; Sage palette." data-alt="Panda Editor workspace showing the project explorer, Go editor, tabs and status bar">Main workspace</button>
+          <button class="gallery-tab" id="gallery-tab-2" type="button" role="tab" aria-selected="false" aria-controls="gallery-panel" data-src="assets/shot-v2.png" data-title="Search from the title bar" data-caption="Quick open sits in the title bar, with Explorer, Search, Source Control and Settings on the activity rail." data-alt="Panda Editor title bar search with the activity rail, explorer, main.go editor and status bar">Title bar search</button>
+          <button class="gallery-tab" id="gallery-tab-3" type="button" role="tab" aria-selected="false" aria-controls="gallery-panel" data-src="assets/shot-v3.png" data-title="Context at a glance" data-caption="Go context, line and column readouts, and terminal session status share one compact status bar." data-alt="Panda Editor showing Go file context, cursor position and a terminal session ended status message">Status &amp; terminal</button>
+          <button class="gallery-tab" id="gallery-tab-4" type="button" role="tab" aria-selected="false" aria-controls="gallery-panel" data-src="assets/shot-new.png" data-title="Explorer with language icons" data-caption="Language-aware icons and type labels in the project tree, with main.go open in the editor." data-alt="Panda Editor explorer with language-aware file icons and type labels beside the main.go editor">Explorer icons</button>
+        </div>
+        <figure class="gallery-stage" id="gallery-panel" role="tabpanel" aria-labelledby="gallery-tab-1">
+          <img id="gallery-image" class="gallery-image" src="assets/shot.png" alt="Panda Editor screenshot" width="1600" height="1000" loading="lazy" decoding="async">
+          <figcaption>
+            <strong id="gallery-title">The main workspace</strong>
+            <span id="gallery-caption">Editor, explorer, status bar and the Graphite &amp; Sage palette.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section cli" id="cli" aria-labelledby="cli-title">
+      <div class="cli-grid" data-reveal>
+        <div class="cli-copy">
+          <p class="eyebrow">cli-panda</p>
+          <h2 id="cli-title">The terminal editor came too.</h2>
+          <p>The same repository ships <code>cli-panda</code>, a terminal editor built on <code>cherry</code> — a cell-grid TUI framework written from scratch in Go. Open a file in any shell and start typing, with familiar Ctrl-key shortcuts and no modes to learn.</p>
+          <ul class="cli-points">
+            <li><strong>Insert-first editing</strong> — type immediately; there is no mode to escape.</li>
+            <li><strong>cherry TUI</strong> — a retained cell grid, dirty-row diffing and a small widget toolkit, all in Go.</li>
+            <li><strong>Vim when you want it</strong> — set <code>PANDA_VIM=1</code> to opt into modal editing.</li>
+            <li><strong>Sessions, search and LSP diagnostics</strong> — the supporting packages for tab restore, project grep and JSON-RPC diagnostics live in the same module.</li>
+          </ul>
+        </div>
+
+        <div class="cli-terminal">
+          <div class="terminal-head">
+            <span class="dot dot-red" aria-hidden="true"></span>
+            <span class="dot dot-amber" aria-hidden="true"></span>
+            <span class="dot dot-green" aria-hidden="true"></span>
+            <span class="terminal-title">panda — terminal editor (cherry TUI)</span>
+          </div>
+          <pre class="terminal-body"><code>$ cd cli-panda &amp;&amp; go build
+$ ./cli-panda -v
+panda 2.0.0
+$ ./cli-panda main.go
+  panda 2.0.0 · cherry TUI
+  INSERT  main.go
+  Ctrl+S save  Ctrl+F find  Ctrl+G line  F1 help
+
+# opt into modal editing
+$ PANDA_VIM=1 ./cli-panda main.go</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section download" id="download" aria-labelledby="download-title">
+      <div class="download-panel" data-reveal>
+        <div class="download-copy">
+          <p class="eyebrow">Source build</p>
+          <h2 id="download-title">Build it from source.</h2>
+          <p>Panda Editor builds from source with Go 1.27 and Wails v3 on Windows, macOS and Linux. FluidUI needs a GPU; on a machine without one, set <code>WAILS_FLUIDUI_SOFTWARE=1</code> for software rendering, or let the app fall back to a webview. There is no frontend build to run.</p>
+        </div>
+
+        <div class="download-actions">
+          <a class="btn btn-primary" href="https://github.com/Aswanidev-vs/panda-editor" target="_blank" rel="noopener noreferrer">View source</a>
+          <a class="btn btn-ghost" href="#architecture">Read architecture</a>
+        </div>
+
+        <div class="download-commands">
+          <span class="download-label">Build both binaries</span>
+          <pre><code>git clone https://github.com/Aswanidev-vs/panda-editor
+cd panda_editor
+wails3 build
+./bin/panda-editor.exe
+
+# terminal sibling
+cd cli-panda &amp;&amp; go build</code></pre>
+        </div>
+
+        <p class="download-note">Requires Go 1.27+ and the Wails v3 CLI. <code>wails3 package</code> builds a native bundle for your platform; the cli-panda module targets Go 1.23+.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <img src="assets/logo.png" alt="Panda Editor logo" width="32" height="32" loading="lazy" decoding="async">
+      <span class="brand-name">Panda Editor</span>
+      <small class="footer-tagline">Native speed. GPU-drawn calm.</small>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#workbench">Workbench</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#cli">CLI</a>
+      <a href="#download">Build</a>
+      <a href="https://github.com/Aswanidev-vs/panda-editor" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+    <p class="footer-note">Built in Go with Wails 3.2 · FluidUI. No Node runtime in the app.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

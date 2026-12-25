@@ -1,0 +1,11 @@
+{
+  "name": "panda-editor",
+  "version": "3.0.0",
+  "private": true,
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "wails3 dev",
+    "build": "wails3 build",
+    "shot": "wails3 shot"
+  }
+}
