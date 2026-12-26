@@ -106,11 +106,14 @@ func main() {
 
 	autoSidebarHidden := false
 	fluidWindow := app.Window.NewFluidUIWindow(application.FluidUIWindowOptions{
-		Title:     "Panda Editor",
-		Width:     800,
-		Height:    600,
-		MinWidth:  560,
-		MinHeight: 380,
+		Title:          "Panda Editor",
+		Width:          800,
+		Height:         600,
+		MinWidth:       560,
+		MinHeight:      380,
+		BackgroundType: application.BackgroundTypeTranslucent,
+		Windows:        application.WindowsWindow{BackdropType: application.Mica},
+		Mac:            application.MacWindow{Backdrop: application.MacBackdropTranslucent, TitleBar: application.MacTitleBarHiddenInset},
 		Content: window.Content(buildIDE,
 			window.WithView(func(v *window.View) {
 				ideUI = v.UI

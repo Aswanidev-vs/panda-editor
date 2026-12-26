@@ -201,27 +201,7 @@ func vDivider() fluidui.Element {
 func buildIDE() fluidui.Element {
 	initLogo()
 	ideRoot, _ = os.Getwd()
-	welcome := fluidui.FlexColumn(
-		fluidui.FlexRow(
-			func() fluidui.Element {
-				if logoBitmap != nil {
-					return fluidui.NewImage(fluidui.ImageProps{Image: logoBitmap, Fit: fluidui.ImageContain}).Width(fluidui.Px(44)).Height(fluidui.Px(44))
-				}
-				return fluidui.Text("▰").FontSize(32).Muted()
-			}(),
-			fluidui.FlexColumn(
-				fluidui.NewTypography("Panda Editor", fluidui.TypographyProps{Style: fluidui.Heading1}),
-				fluidui.NewTypography("Fast, native workspace for writing software.", fluidui.TypographyProps{Style: fluidui.Lead}),
-			).Gap(4),
-		).Align(fluidui.AlignCenter).Gap(14),
-		fluidui.FlexRow(
-			fluidui.NewButton("New File", fluidui.ButtonProps{Icons: fluidui.IconSlots{Leading: icon("file-plus")}, OnClick: func() { openNewFileDialog() }}).Height(fluidui.Px(34)),
-			fluidui.NewButton("Open File…", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("folder-open")}, OnClick: func() { openFileDialog() }}).Height(fluidui.Px(34)),
-			fluidui.NewButton("Quick Open", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("search")}, OnClick: func() { quickOpenVisible.Set(true) }}).Height(fluidui.Px(34)),
-			fluidui.NewButton("Commands", fluidui.ButtonProps{Variant: fluidui.Outline, Icons: fluidui.IconSlots{Leading: icon("terminal")}, OnClick: func() { paletteVisible.Set(true) }}).Height(fluidui.Px(34)),
-		).Gap(8),
-		fluidui.Text("Ctrl+P quick open   ·   Ctrl+Shift+P palette   ·   Ctrl+` terminal   ·   Ctrl+B sidebar   ·   Ctrl+G line").FontSize(12).Muted(),
-	).Padding(48).Gap(18)
+	welcome := modernWelcome()
 
 	ws, err := fluidui.NewWorkspace([]fluidui.DockPanel{
 		{ID: "welcome", Title: "Welcome", Icon: icon("sparkles"), Content: welcome, Fill: true, Unclosable: true},
@@ -247,7 +227,7 @@ func buildIDE() fluidui.Element {
 	}).WithFlex(fluidui.FlexStyle{Width: fluidui.Percent(100), Height: fluidui.Percent(100)})
 	termElem.Into(&termCtl)
 
-	bottomPanel := bottomPanelView(termElem)
+	bottomPanel := modernBottomPanel(termElem)
 
 	// Toaster sits last so toasts draw above everything.
 	toasterElem := fluidui.NewToaster(fluidui.ToasterOptions{ID: "ide-toaster", Position: fluidui.ToastBottomRight}).Into(&ideToaster)
@@ -412,6 +392,7 @@ func highlightActivity(key string) {
 
 func sidebar() fluidui.Element {
 	pages := fluidui.Pages(activeView).ID("sidebar-pages").
+		Scene(sidebarSceneTransition()).
 		Page("explorer", explorerPage()).
 		Page("search", searchPage()).
 		Page("git", sourceControlPage()).
@@ -420,34 +401,6 @@ func sidebar() fluidui.Element {
 	return fluidui.FlexColumn(pages).Width(fluidui.Px(272)).NoShrink().MinHeight(fluidui.Px(0)).
 		Background(fluidui.Solid(fluidui.ColorSidebar)).
 		BindVisible(sidebarVisible)
-}
-
-func bottomPanelView(termElem fluidui.Element) fluidui.Element {
-	tab := func(key, label, iconName string) fluidui.Element {
-		return fluidui.NewButton(label, fluidui.ButtonProps{
-			Variant: fluidui.Ghost,
-			Icons:   fluidui.IconSlots{Leading: icon(iconName)},
-			OnClick: func() { setBottomTab(key) },
-		}).Height(fluidui.Px(28)).Padding(4, 10).ID("bottom-tab-" + key)
-	}
-	pages := fluidui.Pages(bottomTab).ID("bottom-pages").
-		Page("terminal", fluidui.FlexColumn(termElem).Grow(1).MinHeight(fluidui.Px(0)).Padding(4)).
-		Page("problems", problemsPanel()).
-		Page("output", outputPanel())
-	return fluidui.FlexColumn(
-		fluidui.FlexRow(
-			tab("terminal", "Terminal", "terminal"),
-			tab("problems", "Problems", "circle-alert"),
-			tab("output", "Output", "file-text"),
-			fluidui.FlexColumn().Grow(1),
-			iconButton("Close Panel", "bottom-close", icon("x"), fluidui.Ghost, func() { bottomVisible.Set(false) }).
-				Width(fluidui.Px(28)).Height(fluidui.Px(28)),
-		).Align(fluidui.AlignCenter).Gap(4).Padding(0, 12).Height(fluidui.Px(38)).
-			Background(fluidui.Solid(fluidui.ColorCard)),
-		hDivider(),
-		pages,
-	).Height(fluidui.Px(200)).MinHeight(fluidui.Px(100)).BindVisible(bottomVisible).
-		Background(fluidui.Solid(fluidui.ColorBackground))
 }
 
 func setBottomTab(key string) {
